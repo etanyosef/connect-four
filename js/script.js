@@ -13,7 +13,7 @@ function gameBoard() {
     for (let i = 0; i < rows; i++) {
         board[i] = [];
         for (let j = 0; j < columns; j++) {
-            board[i].push(Cell());
+            board[i].push(cell());
         }
     }
 
@@ -37,7 +37,90 @@ function gameBoard() {
         // otherwise, i have a valid cell, the last one in the filtered array
         const lowestRow = availableCells.length - 1;
         board[lowestRow][column].addToken(player);
-    }
+    };
 
-    
+    // this method will be used to print our board to the console
+    // it is helpful to see what the board looks like after each turn as we play
+    // but we wont need it after we build our UI
+    const printBoard = () => {
+        const boardWithCellValues = board.map( (row) => row.map( (cell) => cell.getValue() ) );
+        console.log(boardWithCellValues);
+    };
+
+    // here, we provide an interface for the rest of our
+    // application to interact with the board
+    return { getBoard, dropToken, printBoard };
+
 }
+
+// A cell represents one "square" on the board and can have one of
+// 0: no token is in the square,
+// 1: Player One's token,
+// 2: Player 2's token
+
+function cell() {
+    let value = 0;
+
+    // accept a player's token to change the value of the cell
+    const addToken = (player) => {
+        value = player;
+    };
+
+    // how we will retreive the current value of this cell through closure
+    const getValue = () => value;
+
+    return { addToken, getValue };
+}
+
+// the gameController will be responsible for controlling the
+// flow and state of the game's turns, as well as whether
+// anybody has won the game
+function gameController(playerOneName = 'Player One', playerTwoName = 'Player Two') {
+    const board = gameBoard();
+
+    const players = [
+        {
+            name: playerOneName,
+            token: 1
+        },
+        {
+            name: playerTwoName,
+            token: 2
+        }
+    ];
+
+    let activePlayer = players[0];
+
+    const swithPlayerTurn = () => {
+        activePlayer = activePlayer === players[0]? players[1] : players[0];
+    };
+    const getActivePlayer = () => activePlayer;
+
+    const printNewRound = () => {
+        board.printBoard();
+        console.log(`${getActivePlayer().name}'s turn.`);
+    };
+
+    const playRound = (column) => {
+        // drop a token for the current player
+        console.log(
+            `Dropping ${getActivePlayer().name}'s token into column ${column}...`
+        );
+        board.dropToken(column, getActivePlayer().token);
+
+        // this is where we would check for a winner and handle that logic, such as a win message
+
+        // switch player turn
+        swithPlayerTurn();
+        printNewRound();
+    };
+
+    // initial play game message
+    printNewRound();
+
+    // for the console version, we will only use playRound, but we will need
+    // getActivePlayer for the UI version
+    return { playRound, getActivePlayer }
+}
+
+const game = gameController();
