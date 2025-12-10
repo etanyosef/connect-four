@@ -120,7 +120,56 @@ function gameController(playerOneName = 'Player One', playerTwoName = 'Player Tw
 
     // for the console version, we will only use playRound, but we will need
     // getActivePlayer for the UI version
-    return { playRound, getActivePlayer }
+    return { playRound, getActivePlayer, getBoard: board.getBoard }
 }
 
-const game = gameController();
+function screenController() {
+    const game = gameController();
+    const playerTurnDiv = document.querySelector('.turn');
+    const boardDiv = document.querySelector('.board');
+
+    const updateScreen = () => {
+        // clear the board
+        boardDiv.textContent = '';
+
+        // get the newest version of the board and player turn
+        const board = game.getBoard();
+        const activePlayer = game.getActivePlayer();
+
+        // display player's turn
+        playerTurnDiv.textContent = `${activePlayer.name}'s turn...`;
+
+        // render board squares
+        board.forEach(row => {
+            row.forEach( (cell, index) => {
+                // anything clickable should be a button!
+                const cellButton = document.createElement('button');
+                cellButton.classList.add('cell');
+                // create a data attribute to identify the column
+                // this makes it easier to pass into our `playRound` function
+                cellButton.dataset.column = index;
+                cellButton.textContent = cell.getValue();
+                boardDiv.appendChild(cellButton);
+            });
+        });
+    }
+
+    // add event listener for the board
+    function clickHandlerBoard(e) {
+        const selectedColumn = e.target.dataset.column;
+        // make sure i've clicked a column and the not the gaps in between
+        if (!selectedColumn) return;
+
+        game.playRound(selectedColumn);
+        updateScreen();
+    }
+    boardDiv.addEventListener('click', clickHandlerBoard);
+
+    // initial render
+    updateScreen();
+
+    // we don't need to return anything from this module because everything is encapsulated inside
+    // this screen controller.
+}
+
+screenController();
